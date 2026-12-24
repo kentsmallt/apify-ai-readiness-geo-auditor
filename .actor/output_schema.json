@@ -1,0 +1,15 @@
+{
+  "$schema": "https://apify.com/schemas/v1/output.json",
+  "actorOutputSchemaVersion": 1,
+  "title": "Output schema of the AI Readiness & GEO Auditor",
+  "description": "One audit result per website, stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "AI readiness & GEO audit results",
+      "description": "Per-URL audit results: AI readiness score (0-100), grade, llms.txt, AI crawler rules, GEO signals, security headers, prompt-injection risk and top fixes.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
