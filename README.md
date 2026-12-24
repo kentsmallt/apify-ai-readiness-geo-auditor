@@ -28,3 +28,134 @@ python3 -m src https://apify.com https://stripe.com
 1. In **Apify Console → Development → Actors → Create new → Import from GitHub**, paste `https://github.com/kentsmallt/apify-ai-readiness-geo-auditor`.
 2. Click **Build**, then test with empty input `{}`.
 3. Open **Publishing → Monetization → Pay per event**, map `audit-result` to `$0.0005`, set visibility to **Public**, and publish.
+
+<!-- growth-wave1-cro -->
+## Example Input & Output (GEO / llms.txt / AI Crawler Audit)
+
+Use this Actor as an **AI search readiness checker**, an **llms.txt validator**, a **GPTBot / ClaudeBot / PerplexityBot robots.txt checker**, or a bulk **GEO audit** for client sites.
+
+**Input** (Apify Console, API, or MCP):
+
+```json
+{
+  "urls": ["https://apify.com", "https://stripe.com"],
+  "checkWellKnown": true,
+  "checkPromptInjection": true,
+  "maxConcurrency": 5
+}
+```
+
+**Run it from the REST API** (returns dataset items directly):
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/0xnut6~apify-ai-readiness-geo-auditor/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://apify.com", "https://stripe.com"]}'
+```
+
+**Example output row** (real run on the default sample, `https://apify.com`; long strings and arrays shortened with `...`):
+
+```json
+{
+  "url": "https://apify.com",
+  "domain": "apify.com",
+  "status": "ok",
+  "httpStatus": 200,
+  "charged": true,
+  "aiReadinessScore": 90,
+  "grade": "A",
+  "categoryScores": {
+    "llmsTxt": 20,
+    "aiCrawlers": 20,
+    "geoSignals": 25,
+    "wellKnown": 10,
+    "securityAndSafety": 15
+  },
+  "llmsTxt": {
+    "present": true,
+    "llmsFullPresent": false,
+    "bytes": 18138,
+    "headingCount": 11,
+    "linkCount": 75,
+    "hasTitle": true
+  },
+  "aiCrawlers": {
+    "robotsTxtFound": true,
+    "bots": {
+      "GPTBot": "allowed",
+      "OAI-SearchBot": "allowed",
+      "ClaudeBot": "allowed",
+      "PerplexityBot": "allowed",
+      "Google-Extended": "allowed",
+      "CCBot": "allowed",
+      "Applebot-Extended": "allowed",
+      "Bytespider": "allowed"
+    },
+    "allowedCount": 8,
+    "totalChecked": 8,
+    "blockedBots": []
+  },
+  "wellKnown": {
+    "agentSkills": false,
+    "mcpJson": true,
+    "aiPlugin": false,
+    "securityTxt": true
+  },
+  "geoSignals": {
+    "title": "Apify: Marketplace of ready-to-run tools for AI",
+    "metaDescription": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, an...",
+    "canonical": "https://apify.com",
+    "ogTitle": "Apify: Marketplace of ready-to-run tools for AI",
+    "ogDescription": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, an...",
+    "h1Count": 1,
+    "jsonLdTypes": [
+      "Organization",
+      "WebSite",
+      "... 1 more"
+    ],
+    "wordCount": 1991,
+    "textToHtmlRatio": 0.0248
+  },
+  "securityHeaders": {
+    "https": true,
+    "headers": {
+      "strict-transport-security": true,
+      "content-security-policy": true,
+      "x-frame-options": true,
+      "x-content-type-options": true,
+      "referrer-policy": false,
+      "permissions-policy": false
+    },
+    "presentCount": 4,
+    "totalChecked": 6
+  },
+  "promptInjectionRisk": {
+    "detected": false,
+    "riskLevel": "none",
+    "findingCount": 0,
+    "findings": []
+  },
+  "topFixes": [],
+  "error": null,
+  "auditedAt": "2026-12-24T18:30:43.191092+00:00"
+}
+```
+
+**How to read the output**
+
+| Field | Meaning |
+|---|---|
+| `aiReadinessScore`, `grade` | Overall 0-100 score and A-F grade |
+| `categoryScores` | Points per area: `llmsTxt` (25), `aiCrawlers` (20), `geoSignals` (25), `wellKnown` (10), `securityAndSafety` (20) |
+| `llmsTxt` | Whether `/llms.txt` and `/llms-full.txt` exist, size, headings and link count |
+| `aiCrawlers.bots` | Per-bot allowed/blocked status from `robots.txt` |
+| `geoSignals` | Title, meta description, canonical, OpenGraph, H1 count, JSON-LD types, word count |
+| `wellKnown` | Presence of agent/MCP discovery files and `security.txt` |
+| `promptInjectionRisk` | Hidden-text prompt-injection findings aimed at AI scrapers |
+| `topFixes` | Prioritized fixes (empty when nothing material is missing) |
+| `charged` | `false` for unreachable or error rows, which are not billed |
+
+**Try it free, then scale**
+- Free single-site browser check: [AI Readiness & GEO Checker](https://kentsmallt.github.io/devsecops-kits/tools/ai-readiness-geo-checker.html)
+- Bulk technical SEO audit (titles, canonicals, redirects, JSON-LD, alt text): [Bulk Technical SEO Auditor on GitHub](https://github.com/kentsmallt/apify-seo-technical-auditor)
+- More free audit tools: [devsecops-kits](https://kentsmallt.github.io/devsecops-kits/)
