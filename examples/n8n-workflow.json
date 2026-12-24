@@ -1,0 +1,251 @@
+{
+  "name": "AI GEO Lead Enrichment (Apify AI Readiness Auditor)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup\n1. Create a **Header Auth** credential: Name `Authorization`, Value `Bearer <YOUR_APIFY_TOKEN>` and attach it to the Apify HTTP node.\n2. Replace `kentsmallt~ai-readiness-geo-auditor` with your Actor ID if different.\n3. Optionally put `{ \"urls\": [\"https://example.com\"] }` on the trigger output.\nActor: https://github.com/kentsmallt/apify-ai-readiness-geo-auditor (PPE `audit-result`).",
+        "height": 320,
+        "width": 420
+      },
+      "id": "a0",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kentsmallt~ai-readiness-geo-auditor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"urls\": {{ JSON.stringify($json.urls || [\"https://apify.com\", \"https://stripe.com\"]) }}\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a2",
+      "name": "Run Apify ai-readiness-geo-auditor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.grade }}",
+                    "rightValue": "C",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $json.grade }}",
+                    "rightValue": "D",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $json.grade }}",
+                    "rightValue": "F",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Needs fixes (C/D/F)"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Healthy Leads (A/B or unscored)"
+        }
+      },
+      "id": "a3",
+      "name": "Grade C/D/F?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domain",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "grade",
+              "name": "grade",
+              "value": "={{ $json.grade }}",
+              "type": "string"
+            },
+            {
+              "id": "score",
+              "name": "score",
+              "value": "={{ $json.aiReadinessScore }}",
+              "type": "string"
+            },
+            {
+              "id": "outreachSubject",
+              "name": "outreachSubject",
+              "value": "=Quick AI-search readiness audit for {{ $json.domain }} (grade {{ $json.grade }})",
+              "type": "string"
+            },
+            {
+              "id": "outreachBody",
+              "name": "outreachBody",
+              "value": "=Hi {{ $json.domain }} team,\n\nWe ran an automated AI-readiness / GEO check on your site. Score: {{ $json.aiReadinessScore }}/100 (grade {{ $json.grade }}).\n\nTop fixes:\n{{ ($json.topFixes || []).map(x => '- ' + x).join('\\n') }}\n\nHappy to share the full report.",
+              "type": "string"
+            },
+            {
+              "id": "topFixes",
+              "name": "topFixes",
+              "value": "={{ ($json.topFixes || []).join(' | ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b0",
+      "name": "Format Outreach / Audit Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domain",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "grade",
+              "name": "grade",
+              "value": "={{ $json.grade }}",
+              "type": "string"
+            },
+            {
+              "id": "score",
+              "name": "score",
+              "value": "={{ $json.aiReadinessScore }}",
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1",
+      "name": "Healthy Leads (A/B or unscored)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Apify ai-readiness-geo-auditor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify ai-readiness-geo-auditor": {
+      "main": [
+        [
+          {
+            "node": "Grade C/D/F?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grade C/D/F?": {
+      "main": [
+        [
+          {
+            "node": "Format Outreach / Audit Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Healthy Leads (A/B or unscored)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
