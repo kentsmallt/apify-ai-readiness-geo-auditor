@@ -17,6 +17,8 @@ Click **Start** with nothing configured — or send `{}` from the API or an AI a
 
 - **`audit-result`**: **$0.0005 per completed domain** ($0.50 per 1,000 domains — 10,000 domains on Apify's $5 free credit).
 - **Zero-Failure Billing Guarantee**: Unreachable, timed-out, or HTTP 4xx/5xx domains return a structured error row with `charged: false` ($0 billed) and never crash the run.
+- **Up to 250×–500× Cheaper Than Browser Auditors**: Zero start fee and **$0.0005/domain** vs. typical browser-based Apify actors charging **$0.25 start + $0.03/result**.
+- **Direct MCP Endpoint (Streamable HTTP)**: `https://mcp.apify.com?tools=0xnut6/apify-ai-readiness-geo-auditor`
 
 ## Local CLI Quickstart
 
@@ -25,11 +27,6 @@ pip install -r requirements.txt
 python3 -m src https://apify.com https://stripe.com
 ```
 
-## Deploy to Apify Store (1-Click GitHub Import)
-
-1. In **Apify Console → Development → Actors → Create new → Import from GitHub**, paste `https://github.com/kentsmallt/apify-ai-readiness-geo-auditor`.
-2. Click **Build**, then test with empty input `{}`.
-3. Open **Publishing → Monetization → Pay per event**, map `audit-result` to `$0.0005`, set visibility to **Public**, and publish.
 
 <!-- growth-wave1-cro -->
 ## Example Input & Output (GEO / llms.txt / AI Crawler Audit)
