@@ -124,9 +124,12 @@ def test_audit_domain_mock_transport_success_and_error_zero_charge():
     async def _run():
         transport = httpx.MockTransport(handler)
         async with httpx.AsyncClient(transport=transport) as client:
-            ok = await audit_domain("good.test", client)
-            err = await audit_domain("down.test", client)
-            bad = await audit_domain("not-a-domain", client)
+            async def _pub_resolver(_host: str) -> list[str]:
+                return ["93.184.216.34"]
+
+            ok = await audit_domain("good.test", client, resolver=_pub_resolver)
+            err = await audit_domain("down.test", client, resolver=_pub_resolver)
+            bad = await audit_domain("not-a-domain", client, resolver=_pub_resolver)
         return ok, err, bad
 
     ok, err, bad = asyncio.run(_run())
@@ -158,3 +161,66 @@ def test_actor_schemas_follow_2026_apify_mcp_best_practices():
     assert "overview" in ds["views"]
     assert "audit-result" in ppe
     assert ppe["audit-result"]["eventPriceUsd"] == 0.0005
+
+
+def test_ssrf_guard_blocks_private_metadata_cgnat_ipv6_and_schemes():
+    import asyncio
+    from src.ssrf_guard import is_public_ip
+
+    assert is_public_ip("93.184.216.34") is True
+    assert is_public_ip("127.0.0.1") is False
+    assert is_public_ip("10.0.0.1") is False
+    assert is_public_ip("169.254.169.254") is False
+    assert is_public_ip("100.64.0.1") is False
+    assert is_public_ip("::1") is False
+    assert is_public_ip("::ffff:127.0.0.1") is False
+    assert is_public_ip("::ffff:169.254.169.254") is False
+
+    blocked_urls = [
+        "http://127.0.0.1",
+        "http://localhost",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://10.0.0.1",
+        "http://100.64.0.1",
+        "http://[::ffff:127.0.0.1]/",
+        "file:///etc/passwd",
+        "http://user:pass@example.com/",
+    ]
+    called = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        called.append(str(request.url))
+        if request.url.host == "redirect-to-meta.test":
+            return httpx.Response(302, headers={"location": "http://169.254.169.254/latest/meta-data/"})
+        return httpx.Response(200, text="<html><head><title>Safe</title></head><body><h1>Hello</h1></body></html>")
+
+    async def _pub(_host: str) -> list[str]:
+        return ["93.184.216.34"]
+
+    async def _priv(_host: str) -> list[str]:
+        return ["10.0.0.5"]
+
+    async def _run():
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            for u in blocked_urls:
+                res = await audit_domain(u, client)
+                assert res["status"] == "error", f"expected error for {u}: {res}"
+                assert res["charged"] is False
+            assert called == [], f"SSRF blocked URLs must never hit transport, saw: {called}"
+
+            # DNS resolving to private IP must be blocked before transport
+            res_priv = await audit_domain("https://rebind.test", client, resolver=_priv)
+            assert res_priv["status"] == "error" and res_priv["charged"] is False
+            assert called == []
+
+            # Redirect from public host to cloud metadata must be blocked on redirect hop
+            res_redir = await audit_domain("https://redirect-to-meta.test", client, resolver=_pub)
+            assert res_redir["status"] == "error" and res_redir["charged"] is False
+            assert "169.254.169.254" not in " ".join(called)
+
+            # Safe public hostname succeeds
+            res_ok = await audit_domain("https://safe-public.test", client, resolver=_pub)
+            assert res_ok["status"] == "ok" and res_ok["charged"] is True
+
+    asyncio.run(_run())

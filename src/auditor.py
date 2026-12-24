@@ -12,6 +12,8 @@ from urllib.parse import urlparse
 
 import httpx
 
+from src.ssrf_guard import ResolverFn, SSRFError, assert_safe_url, is_public_ip, safe_request
+
 USER_AGENT = (
     "AIReadinessGeoAuditor/1.0 (+https://github.com/kentsmallt/apify-ai-readiness-geo-auditor)"
 )
@@ -63,10 +65,14 @@ def normalize_url(raw: str) -> str:
     cleaned = (raw or "").strip()
     if not cleaned:
         raise ValueError("Empty URL")
+    if "://" in cleaned and not re.match(r"^https?://", cleaned, re.I):
+        scheme = cleaned.split("://", 1)[0]
+        raise SSRFError(f"Blocked URL scheme: {scheme}")
     if not re.match(r"^https?://", cleaned, re.I):
         cleaned = "https://" + cleaned
     parsed = urlparse(cleaned)
-    if not parsed.netloc or "." not in parsed.netloc:
+    host = (parsed.hostname or "").strip("[]")
+    if not parsed.netloc or (not host) or ("." not in host and ":" not in host):
         raise ValueError(f"Invalid domain in URL: {raw!r}")
     return cleaned
 
@@ -411,9 +417,14 @@ def compute_scores(
     return total_score, grade, breakdown, fixes[:5]
 
 
-async def _safe_get(client: httpx.AsyncClient, url: str) -> httpx.Response | None:
+async def _safe_get(
+    client: httpx.AsyncClient,
+    url: str,
+    *,
+    resolver: ResolverFn | None = None,
+) -> httpx.Response | None:
     try:
-        return await client.get(url, follow_redirects=True)
+        return await safe_request(client, "GET", url, resolver=resolver)
     except Exception:
         return None
 
@@ -424,6 +435,7 @@ async def audit_domain(
     *,
     check_well_known: bool = True,
     check_prompt_injection: bool = True,
+    resolver: ResolverFn | None = None,
 ) -> dict[str, Any]:
     """Audit a single domain end-to-end. Never raises — returns structured status for FAILED=0 guarantee."""
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -455,7 +467,7 @@ async def audit_domain(
     domain = parsed.netloc.lower()
 
     try:
-        home_resp = await client.get(url, follow_redirects=True)
+        home_resp = await safe_request(client, "GET", url, resolver=resolver)
     except Exception as exc:
         return {
             "url": url,
@@ -500,13 +512,13 @@ async def audit_domain(
 
     # Parallel secondary probes on same origin
     tasks: dict[str, Any] = {
-        "robots": _safe_get(client, f"{origin}/robots.txt"),
-        "llms": _safe_get(client, f"{origin}/llms.txt"),
-        "llms_full": _safe_get(client, f"{origin}/llms-full.txt"),
+        "robots": _safe_get(client, f"{origin}/robots.txt", resolver=resolver),
+        "llms": _safe_get(client, f"{origin}/llms.txt", resolver=resolver),
+        "llms_full": _safe_get(client, f"{origin}/llms-full.txt", resolver=resolver),
     }
     if check_well_known:
         for wk_key, wk_path in WELL_KNOWN_PATHS.items():
-            tasks[f"wk:{wk_key}"] = _safe_get(client, f"{origin}{wk_path}")
+            tasks[f"wk:{wk_key}"] = _safe_get(client, f"{origin}{wk_path}", resolver=resolver)
 
     keys = list(tasks.keys())
     responses = await asyncio.gather(*tasks.values())
@@ -624,6 +636,7 @@ async def audit_batch(
     check_prompt_injection: bool = True,
     max_concurrency: int = 5,
     timeout_seconds: float = 12.0,
+    resolver: ResolverFn | None = None,
 ) -> list[dict[str, Any]]:
     """Audit a batch of URLs with bounded concurrency."""
     deduped: list[str] = []
@@ -641,7 +654,7 @@ async def audit_batch(
         "Accept": "text/html,application/xhtml+xml,text/plain,application/json;q=0.9,*/*;q=0.8",
     }
 
-    async with httpx.AsyncClient(timeout=timeout, headers=headers, verify=True) as client:
+    async with httpx.AsyncClient(timeout=timeout, headers=headers, verify=True, follow_redirects=False) as client:
         async def _run_one(target: str) -> dict[str, Any]:
             async with sem:
                 return await audit_domain(
@@ -649,6 +662,7 @@ async def audit_batch(
                     client,
                     check_well_known=check_well_known,
                     check_prompt_injection=check_prompt_injection,
+                    resolver=resolver,
                 )
 
         return list(await asyncio.gather(*[_run_one(u) for u in deduped]))
