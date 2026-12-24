@@ -1,0 +1,122 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "httpStatus": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "charged": {
+        "type": "boolean"
+      },
+      "aiReadinessScore": {
+        "type": "integer"
+      },
+      "grade": {
+        "type": "string"
+      },
+      "categoryScores": {
+        "type": "object"
+      },
+      "llmsTxt": {
+        "type": "object"
+      },
+      "aiCrawlers": {
+        "type": "object"
+      },
+      "wellKnown": {
+        "type": "object"
+      },
+      "geoSignals": {
+        "type": "object"
+      },
+      "securityHeaders": {
+        "type": "object"
+      },
+      "promptInjectionRisk": {
+        "type": "object"
+      },
+      "topFixes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "auditedAt": {
+        "type": "string"
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "AI Readiness & GEO Audit Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "status",
+          "aiReadinessScore",
+          "grade",
+          "httpStatus",
+          "charged",
+          "topFixes",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": {
+            "label": "Domain",
+            "format": "text"
+          },
+          "status": {
+            "label": "Status",
+            "format": "text"
+          },
+          "aiReadinessScore": {
+            "label": "AI Score (0-100)",
+            "format": "number"
+          },
+          "grade": {
+            "label": "Grade",
+            "format": "text"
+          },
+          "httpStatus": {
+            "label": "HTTP",
+            "format": "number"
+          },
+          "charged": {
+            "label": "Charged",
+            "format": "boolean"
+          },
+          "topFixes": {
+            "label": "Top Priority Fixes",
+            "format": "array"
+          },
+          "error": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}

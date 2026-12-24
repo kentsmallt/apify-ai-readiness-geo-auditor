@@ -1,0 +1,7 @@
+{
+  "audit-result": {
+    "eventTitle": "Completed Website AI-Readiness & GEO Audit",
+    "eventDescription": "Charged only when a domain responds and produces a complete 0-100 AI-Readiness, GEO, llms.txt, robots.txt AI-bot, security, and prompt-injection report. Unreachable/errored domains are $0.",
+    "eventPriceUsd": 0.0005
+  }
+}

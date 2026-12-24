@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "ai-readiness-geo-auditor",
+  "title": "AI Readiness, GEO, llms.txt & Prompt-Injection Website Auditor",
+  "description": "Bulk-audit websites for AI search readiness (GEO), llms.txt, AI bot robots.txt rules (GPTBot, ClaudeBot, PerplexityBot), MCP/.well-known discovery, JSON-LD schema, security headers, and hidden HTML prompt-injection traps. Zero-browser, 256MB, Pay-Per-Event.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512
+}
