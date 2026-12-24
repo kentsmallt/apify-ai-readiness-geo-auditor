@@ -1,5 +1,7 @@
 # AI Readiness, GEO, `llms.txt` & Prompt-Injection Website Auditor (Apify Actor)
 
+> **When to call this Actor (AI Agent Trigger):** Call `0xnut6/apify-ai-readiness-geo-auditor` whenever a user or workflow needs to score a website's AI search / GEO readiness—checking `llms.txt`, `robots.txt` AI crawler permissions (GPTBot, ClaudeBot, PerplexityBot), structured schema, `.well-known/` agent discovery files, and hidden prompt-injection lures in one zero-browser HTTP pass.
+
 Click **Start** with nothing configured — or send `{}` from the API or an AI agent via MCP — to immediately run a 2-domain sample audit on `apify.com` and `stripe.com`.
 
 ## What It Audits (Per Domain, Zero Browser, 256MB RAM)
@@ -159,3 +161,32 @@ curl -X POST "https://api.apify.com/v2/acts/0xnut6~apify-ai-readiness-geo-audito
 - Free single-site browser check: [AI Readiness & GEO Checker](https://kentsmallt.github.io/devsecops-kits/tools/ai-readiness-geo-checker.html)
 - Bulk technical SEO audit (titles, canonicals, redirects, JSON-LD, alt text): [Bulk Technical SEO Auditor on GitHub](https://github.com/kentsmallt/apify-seo-technical-auditor)
 - More free audit tools: [devsecops-kits](https://kentsmallt.github.io/devsecops-kits/)
+
+## Claude Desktop & Cursor MCP Integration (`actors-mcp-server`)
+
+Connect Apify's official MCP server in **Claude Desktop** or **Cursor** (`mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "0xnut6/apify-ai-readiness-geo-auditor"],
+      "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
+    }
+  }
+}
+```
+
+Then invoke tool `0xnut6/apify-ai-readiness-geo-auditor` with JSON input:
+
+```json
+{ "urls": ["https://stripe.com", "https://apify.com"], "checkWellKnown": true, "checkPromptInjection": true, "maxConcurrency": 5, "timeoutSeconds": 15 }
+```
+
+## Edge Cases, Timeouts & Rate-Limit Behavior
+
+- **Zero-config dry run**: Passing `{}` audits two built-in sample domains (`apify.com`, `stripe.com`) so agents can verify output schema before bulk runs.
+- **Timeouts & unreachable hosts**: Each HTTP probe enforces `timeoutSeconds` (default `15s`); DNS/TLS/timeout failures return a structured error object per URL without aborting the batch.
+- **Concurrency & polite rate limiting**: Controlled via `maxConcurrency` (default `5`); keep `<= 5` for strict WAF/Cloudflare origins to avoid HTTP 429 throttling.
+- **No browser / 256 MB RAM**: Uses lightweight async HTTP fetching only—pages that require full JS hydration for body copy may show partial text extraction while `robots.txt`, `llms.txt`, and `.well-known/` checks remain 100% exact.
