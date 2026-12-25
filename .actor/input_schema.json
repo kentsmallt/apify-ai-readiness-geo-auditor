@@ -51,5 +51,7 @@
       "default": 12
     }
   },
-  "required": []
+  "required": [
+    "urls"
+  ]
 }

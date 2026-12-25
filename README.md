@@ -192,9 +192,9 @@ Want offline AI DevSecOps checklists and audit templates? Browse our full toolki
 
 ---
 
-## Need This Automated in n8n or Run as a Turnkey Audit?
+## Need Done-For-You 24h Delivery?
 
-Book **[MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**: **$79** n8n Workflow Fix or 2-App Automation Setup (24h) · **$99** 1,000-Lead Email Hygiene Audit (24h) · **$149** Shopify True Net Margin + 3-Competitor Pricing Snapshot (48h). Fixed price, pay only after scope confirmation.
+Want a human-verified AI-search audit or ready-to-merge fix PR? Book **[$149 AEO / GEO AI-Search Visibility Audit (24h)](https://marginlumen.com/services/#aeo-geo)** or **[$499 24h Technical Fix PR](https://marginlumen.com/services/#aeo-geo)** (writes your `llms.txt`, fixes `robots.txt` AI crawler rules, and adds JSON-LD). Also available: **[$79 n8n Automation Setup (24h)](https://marginlumen.com/services/#n8n)**.
 
 ---
 
