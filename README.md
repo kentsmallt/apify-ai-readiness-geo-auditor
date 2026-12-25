@@ -1,4 +1,4 @@
-# AI Search & GEO Readiness Auditor (llms.txt & AI Crawlers)
+# SEO, GEO & AEO Audit Tool — AI Search & llms.txt Crawler Checker ($0.50 / 1K)
 
 Audit any website's **Generative Engine Optimization (GEO)** and AI-agent readiness at **$0.0005 per domain ($0.50 per 1,000 sites)** — checking `/llms.txt`, `/llms-full.txt`, `robots.txt` rules for GPTBot / ClaudeBot / PerplexityBot, `.well-known` AI manifests, structured schema, security headers, and hidden prompt-injection risks.
 
@@ -14,7 +14,7 @@ Replace $99–$199/month AI-SEO visibility SaaS platforms with a deterministic, 
   ```
 - **Apify Store Page:** [apify.com/0xnut6/apify-ai-readiness-geo-auditor](https://apify.com/0xnut6/apify-ai-readiness-geo-auditor)
 - **Pay-Per-Event Pricing:** **$0.0005 / `audit-result` ($0.50 / 1,000 domains)** (Apify's $5/mo free tier covers 5,000–10,000 calls at $0 out of pocket; $0 charged on failed inputs).
-- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`01-ai-readiness-geo-audit.json`).
+- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`04-ai-readiness-geo-auditor-n8n.json`).
 - **Quick JSON Input Example:**
   ```json
   {
@@ -192,9 +192,15 @@ Want offline AI DevSecOps checklists and audit templates? Browse our full toolki
 
 ---
 
+## Need This Automated in n8n or Run as a Turnkey Audit?
+
+Book **[MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**: **$79** n8n Workflow Fix or 2-App Automation Setup (24h) · **$99** 1,000-Lead Email Hygiene Audit (24h) · **$149** Shopify True Net Margin + 3-Competitor Pricing Snapshot (48h). Fixed price, pay only after scope confirmation.
+
+---
+
 ## Built by Kent (@0xnut6) — Official Links & Trust Verification
 
-- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
+- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) · [Fixed-Price Services ($79/$99/$149)](https://marginlumen.com/services/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
 - **All 5 Public Apify Actors:** [apify.com/0xnut6](https://apify.com/0xnut6) · **Free n8n Templates:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/)
 - **Related One-Time Pro Kits on Gumroad:** [AI DevSecOps Pro Bundle ($79)](https://nutty230.gumroad.com/l/ai-devsecops-pro-bundle) · [All kits at nutty230.gumroad.com](https://nutty230.gumroad.com/)
 - **Verify Builder Identity:** [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6) (Ex-Acer mobile firmware R&D engineer)
