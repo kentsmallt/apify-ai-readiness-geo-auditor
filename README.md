@@ -6,6 +6,25 @@ Replace $99–$199/month AI-SEO visibility SaaS platforms with a deterministic, 
 
 ---
 
+## For AI Agents & MCP Clients
+
+- **Hosted MCP Endpoint (Claude, Cursor, Windsurf, LangChain, n8n):**
+  ```text
+  https://mcp.apify.com?tools=0xnut6/apify-ai-readiness-geo-auditor
+  ```
+- **Apify Store Page:** [apify.com/0xnut6/apify-ai-readiness-geo-auditor](https://apify.com/0xnut6/apify-ai-readiness-geo-auditor)
+- **Pay-Per-Event Pricing:** **$0.0005 / `audit-result` ($0.50 / 1,000 domains)** (Apify's $5/mo free tier covers 5,000–10,000 calls at $0 out of pocket; $0 charged on failed inputs).
+- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`01-ai-readiness-geo-audit.json`).
+- **Quick JSON Input Example:**
+  ```json
+  {
+  "urls": ["https://marginlumen.com", "https://example.com"]
+}
+  ```
+
+---
+
+
 ## What the 0–100 AI-Readiness Score Measures
 
 - **`llmsTxt` Presence & Structure:** Checks `/llms.txt` and `/llms-full.txt`, byte size, heading count, and link count so AI assistants can index your canonical docs cleanly.
@@ -170,3 +189,12 @@ Pair this Actor with the rest of our Pay-Per-Event data & security stack (all 25
 | [MCP Config Security Auditor](https://apify.com/0xnut6/apify-mcp-security-auditor) | **$1.00 / 1,000** | Static security & prompt-injection scanner for mcp.json and AI tool configs |
 
 Want offline AI DevSecOps checklists and audit templates? Browse our full toolkit library at [nutty230.gumroad.com](https://nutty230.gumroad.com/).
+
+---
+
+## Built by Kent (@0xnut6) — Official Links & Trust Verification
+
+- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
+- **All 5 Public Apify Actors:** [apify.com/0xnut6](https://apify.com/0xnut6) · **Free n8n Templates:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/)
+- **Related One-Time Pro Kits on Gumroad:** [AI DevSecOps Pro Bundle ($79)](https://nutty230.gumroad.com/l/ai-devsecops-pro-bundle) · [All kits at nutty230.gumroad.com](https://nutty230.gumroad.com/)
+- **Verify Builder Identity:** [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6) (Ex-Acer mobile firmware R&D engineer)
